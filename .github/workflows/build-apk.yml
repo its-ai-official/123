@@ -21,7 +21,6 @@ jobs:
           cd "$SDK_ROOT/cmdline-tools"
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
           unzip -q cmdline-tools.zip
-          # unpacked dir is cmdline-tools/ ; move contents into latest/
           mkdir -p latest
           mv cmdline-tools/* latest/ 2>/dev/null || true
           rm -f cmdline-tools.zip
@@ -46,8 +45,19 @@ jobs:
         run: |
           gradle :app:assembleRelease --no-daemon > /tmp/gradle-build.log 2>&1 || true
           cp /tmp/gradle-build.log gradle-build.log
+          tail -n 50 /tmp/gradle-build.log
         env:
           ANDROID_HOME: "$HOME/Android/sdk"
+
+      - name: Save build log to repo (for debugging)
+        if: always()
+        run: |
+          cp gradle-build.log build-error.log
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add build-error.log
+          git commit -m "CI: update build error log" || true
+          git push origin main || true
 
       - uses: actions/upload-artifact@v4
         if: always()
