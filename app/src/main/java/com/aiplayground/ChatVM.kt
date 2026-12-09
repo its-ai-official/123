@@ -1,6 +1,7 @@
 package com.aiplayground
 
 import android.app.Application
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
@@ -12,7 +13,7 @@ import org.json.JSONObject
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
-import android.graphics.Bitmap
+import android.graphics.Bitmap as AndroidBitmap
 
 class ChatVM(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("aip", 0)
@@ -23,7 +24,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     val messages = mutableStateListOf<Msg>()
     var busy by mutableStateOf(false)
     var status by mutableStateOf("")
-    var pendingImage by mutableStateOf<Bitmap?>(null)
+    var pendingImage by mutableStateOf<AndroidBitmap?>(null)
 
     val installed = mutableStateListOf<File>()
     val onlineBots = mutableStateListOf<OnlineCfg>()
@@ -53,19 +54,23 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
         .build()
 
     init {
-        runCatching {
-            val a = JSONArray(prefs.getString("online", "[]"))
-            for (i in 0 until a.length()) onlineBots += OnlineCfg.from(a.getJSONObject(i))
-        }
-        runCatching { refresh() }
+        try {
+            runCatching {
+                val a = JSONArray(prefs.getString("online", "[]"))
+                for (i in 0 until a.length()) onlineBots += OnlineCfg.from(a.getJSONObject(i))
+            }
+        } catch (e: Exception) {}
+        try { refresh() } catch (e: Exception) {}
     }
 
     fun setSystem(s: String) { systemPrompt = s; prefs.edit().putString("sys", s).apply() }
     fun saveHfToken(s: String) { hfToken = s.trim(); prefs.edit().putString("hf", hfToken).apply() }
 
     fun refresh() {
-        installed.clear()
-        installed += (modelsDir.listFiles { f -> f.name.endsWith(".gguf") } ?: emptyArray()).sortedBy { it.name }
+        try {
+            installed.clear()
+            installed += (modelsDir.listFiles { f -> f.name.endsWith(".gguf") } ?: emptyArray()).sortedBy { it.name }
+        } catch (e: Exception) {}
     }
 
     fun mmprojFile(fileName: String) = File(modelsDir, fileName.removeSuffix(".gguf") + ".mmproj")
@@ -77,78 +82,145 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     fun selectOffline(f: File) {
         if (busy) return
         viewModelScope.launch {
-            busy = true; status = "Loading ${f.name}…"
-            val ok = withContext(Dispatchers.Default) {
-                if (loadedPath == f.path) true else {
-                    engine.unload(); loadedPath = null
-                    engine.load(f.path, null).also { if (it) loadedPath = f.path }
+            try {
+                busy = true; status = "Loading ${f.name}…"
+                val ok = withContext(Dispatchers.Default) {
+                    try {
+                        if (loadedPath == f.path) true else {
+                            engine.unload(); loadedPath = null
+                            engine.load(f.path, null).also { if (it) loadedPath = f.path }
+                        }
+                    } catch (e: Exception) {
+                        engine.lastError = "selectOffline: ${e.message}"
+                        false
+                    }
                 }
+                busy = false
+                if (ok) {
+                    visionLoaded = false
+                    status = ""
+                    current = Sel.Offline(f)
+                    messages.clear()
+                    pendingImage = null
+                    screen = Screen.CHAT
+                } else {
+                    status = engine.lastError ?: "Could not load this model (file damaged, unsupported, or not enough RAM)."
+                }
+            } catch (e: Exception) {
+                busy = false
+                status = "Error loading model: ${e.message}"
             }
-            busy = false
-            if (ok) { visionLoaded = false; status = ""; current = Sel.Offline(f); messages.clear(); pendingImage = null; screen = Screen.CHAT }
-            else status = "Could not load this model (file damaged, unsupported, or not enough RAM)."
         }
     }
 
     fun selectOnline(c: OnlineCfg) {
-        current = Sel.Online(c); messages.clear(); pendingImage = null; screen = Screen.CHAT
+        try {
+            current = Sel.Online(c)
+            messages.clear()
+            pendingImage = null
+            screen = Screen.CHAT
+        } catch (e: Exception) {}
     }
 
     fun deleteModel(f: File) {
-        if (loadedPath == f.path) { engine.unload(); loadedPath = null }
-        f.delete(); File(f.path + ".part").delete(); refresh()
+        try {
+            if (loadedPath == f.path) { engine.unload(); loadedPath = null }
+            f.delete()
+            File(f.path + ".part").delete()
+            refresh()
+        } catch (e: Exception) {}
     }
 
     fun saveOnline(c: OnlineCfg) {
-        onlineBots += c; persistOnline(); screen = Screen.PICK
+        try {
+            onlineBots += c
+            persistOnline()
+            screen = Screen.PICK
+        } catch (e: Exception) {}
     }
-    fun deleteOnline(c: OnlineCfg) { onlineBots.remove(c); persistOnline() }
+    fun deleteOnline(c: OnlineCfg) {
+        try {
+            onlineBots.remove(c)
+            persistOnline()
+        } catch (e: Exception) {}
+    }
     private fun persistOnline() {
-        val a = JSONArray(); onlineBots.forEach { a.put(it.toJson()) }
-        prefs.edit().putString("online", a.toString()).apply()
+        try {
+            val a = JSONArray()
+            onlineBots.forEach { a.put(it.toJson()) }
+            prefs.edit().putString("online", a.toString()).apply()
+        } catch (e: Exception) {}
     }
 
     // ---------- downloads ----------
     fun startDownload(url: String, fileName: String, mmprojUrl: String? = null) {
         if (dl.containsKey(fileName)) return
-        dl[fileName] = 0f; dlError = ""
+        dl[fileName] = 0f
+        dlError = ""
         dlJobs[fileName] = viewModelScope.launch {
             try {
                 val tok = if (url.contains("huggingface.co")) hfToken else ""
                 val main = File(modelsDir, fileName)
-                if (!main.exists()) Downloader.download(url, main, tok) { d, t ->
-                    dl[fileName] = if (t > 0) d.toFloat() / t.toFloat() else -1f
+                if (!main.exists()) {
+                    Downloader.download(url, main, tok) { d, t ->
+                        dl[fileName] = if (t > 0) d.toFloat() / t.toFloat() else -1f
+                    }
                 }
                 refresh()
             } catch (e: CancellationException) { throw e
             } catch (e: Exception) { dlError = "$fileName: ${e.message}"
-            } finally { dl.remove(fileName); dlJobs.remove(fileName) }
+            } finally {
+                dl.remove(fileName)
+                dlJobs.remove(fileName)
+            }
         }
     }
-    fun cancelDownload(fileName: String) { dlJobs[fileName]?.cancel() }
+    fun cancelDownload(fileName: String) {
+        try { dlJobs[fileName]?.cancel() } catch (e: Exception) {}
+    }
 
     fun hfSearch(q: String) {
         viewModelScope.launch {
-            hfBusy = true; dlError = ""; hfRepo = null; hfFiles = emptyList(); hfMmproj = null
-            try { hfRepos = Hf.search(q.ifBlank { "uncensored" }, hfToken) }
-            catch (e: Exception) { dlError = "Search failed: ${e.message}" }
-            hfBusy = false
+            try {
+                hfBusy = true
+                dlError = ""
+                hfRepo = null
+                hfFiles = emptyList()
+                hfMmproj = null
+                hfRepos = Hf.search(q.ifBlank { "uncensored" }, hfToken)
+            } catch (e: Exception) {
+                dlError = "Search failed: ${e.message}"
+            } finally {
+                hfBusy = false
+            }
         }
     }
     fun hfOpen(repo: String) {
         viewModelScope.launch {
-            hfBusy = true; dlError = ""; hfRepo = repo
-            try { val r = Hf.files(repo, hfToken); hfFiles = r.models; hfMmproj = null }
-            catch (e: Exception) { dlError = "Could not list files: ${e.message}" }
-            hfBusy = false
+            try {
+                hfBusy = true
+                dlError = ""
+                hfRepo = repo
+                val r = Hf.files(repo, hfToken)
+                hfFiles = r.models
+                hfMmproj = null
+            } catch (e: Exception) {
+                dlError = "Could not list files: ${e.message}"
+            } finally {
+                hfBusy = false
+            }
         }
     }
 
     // ---------- real-time info ----------
     private fun getDateTimeAnswer(): String {
-        val now = Date()
-        val sdf = SimpleDateFormat("EEEE, dd MMMM yyyy, hh:mm:ss a", Locale.getDefault())
-        return "DATE: Current date & time: ${sdf.format(now)}\nTIMEZONE: ${TimeZone.getDefault().displayName}"
+        try {
+            val now = Date()
+            val sdf = SimpleDateFormat("EEEE, dd MMMM yyyy, hh:mm:ss a", Locale.getDefault())
+            return "DATE: Current date & time: ${sdf.format(now)}\nTIMEZONE: ${TimeZone.getDefault().displayName}"
+        } catch (e: Exception) {
+            return "DATE: Unable to get current date/time"
+        }
     }
 
     private suspend fun webSearch(query: String): String {
@@ -180,19 +252,31 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
 
     // ---------- chat ----------
     fun attach(uri: Uri) {
-        // Image support removed in this stable build
+        // Image support removed in this stable build — prevents crashes
         status = "Image support not available in this build."
     }
-    fun clearImage() { pendingImage = null }
-    fun stop() { job?.cancel() }
+    fun clearImage() {
+        try { pendingImage = null } catch (e: Exception) {}
+    }
+    fun stop() {
+        try { job?.cancel() } catch (e: Exception) {}
+    }
 
-    private fun setReply(i: Int, t: String) { if (i in messages.indices) messages[i] = messages[i].copy(text = t, apiText = t) }
+    private fun setReply(i: Int, t: String) {
+        try {
+            if (i in messages.indices) {
+                messages[i] = messages[i].copy(text = t, apiText = t)
+            }
+        } catch (e: Exception) {}
+    }
 
     fun send(text: String) {
-        val sel = current ?: return
-        if (busy || text.isBlank()) return
+        val sel = current
+        if (sel == null) return
+        if (busy) return
+        if (text.isBlank()) return
 
-        // Real-time / system queries handled directly
+        // Real-time / system queries handled directly (no model needed)
         val lower = text.lowercase()
         val instantReply = when {
             lower.contains("date") || lower.contains("time") || lower.contains("year") || lower.contains("today") -> getDateTimeAnswer()
@@ -205,16 +289,18 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
 
         if (instantReply != null) {
             viewModelScope.launch {
-                messages += Msg("user", text, text, null, null)
-                messages += Msg("assistant", instantReply, instantReply, null, null)
+                try {
+                    messages += Msg("user", text, text, null, null)
+                    messages += Msg("assistant", instantReply, instantReply, null, null)
+                } catch (e: Exception) {}
             }
             return
         }
 
         job = viewModelScope.launch {
-            busy = true
-            var idx = -1
             try {
+                busy = true
+                var idx = -1
                 var api = text
                 messages += Msg("user", text, api, null, null)
                 messages += Msg("assistant", "")
@@ -225,25 +311,63 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                 when (sel) {
                     is Sel.Offline -> {
                         val err = withContext(Dispatchers.Default) {
-                            engine.generate(systemPrompt, hist, null) { tok ->
-                                sb.append(tok); status = ""; setReply(idx, sb.toString()); isActive
+                            try {
+                                engine.generate(systemPrompt, hist, null) { tok ->
+                                    sb.append(tok)
+                                    status = ""
+                                    setReply(idx, sb.toString())
+                                    isActive
+                                }
+                            } catch (e: Exception) {
+                                engine.lastError = "generate: ${e.message}"
+                                "ERR:exception"
                             }
                         }
-                        if (err == "ERR:context") setReply(idx, "Conversation too long for this model. Start a new chat.")
-                        else if (err.isNotEmpty()) setReply(idx, sb.toString() + "\n! $err")
+                        if (err == "ERR:context") {
+                            setReply(idx, "Conversation too long for this model. Start a new chat.")
+                        } else if (err == "ERR:nomodel") {
+                            setReply(idx, "No model loaded. Please download and select a model first.")
+                        } else if (err.isNotEmpty() && err != "ERR:exception") {
+                            setReply(idx, sb.toString() + "\n! $err")
+                        } else if (err == "ERR:exception") {
+                            setReply(idx, sb.toString() + "\n! Native error: ${engine.lastError ?: "unknown"}")
+                        }
                     }
-                    is Sel.Online -> OnlineEngine.stream(sel.cfg, systemPrompt, hist.takeLast(20)) { tok ->
-                        sb.append(tok); setReply(idx, sb.toString())
+                    is Sel.Online -> {
+                        try {
+                            OnlineEngine.stream(sel.cfg, systemPrompt, hist.takeLast(20)) { tok ->
+                                sb.append(tok)
+                                setReply(idx, sb.toString())
+                            }
+                        } catch (e: Exception) {
+                            setReply(idx, "Online error: ${e.message}")
+                        }
                     }
                 }
-            } catch (e: CancellationException) { throw e
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                if (idx >= 0) setReply(idx, "! ${e.message}") else status = "! ${e.message}"
-            } finally { busy = false; status = "" }
+                if (idx >= 0) {
+                    setReply(idx, "! ${e.message}")
+                } else {
+                    status = "! ${e.message}"
+                }
+            } finally {
+                busy = false
+                status = ""
+            }
         }
     }
 
-    fun newChat() { stop(); messages.clear(); pendingImage = null }
+    fun newChat() {
+        try {
+            stop()
+            messages.clear()
+            pendingImage = null
+        } catch (e: Exception) {}
+    }
 
-    override fun onCleared() { engine.unload() }
+    override fun onCleared() {
+        try { engine.unload() } catch (e: Exception) {}
+    }
 }
