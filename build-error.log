@@ -56,10 +56,12 @@ Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
 C/C++: CMAKE_BUILD_TYPE=RelWithDebInfo
 
 > Task :app:compileReleaseKotlin
+> Task :app:buildCMakeRelWithDebInfo[arm64-v8a]
+
+> Task :app:compileReleaseKotlin
 w: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt:171:36 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
 w: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt:171:64 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
 
-> Task :app:buildCMakeRelWithDebInfo[arm64-v8a]
 > Task :app:compileReleaseJavaWithJavac NO-SOURCE
 > Task :app:generateReleaseLintVitalReportModel
 > Task :app:mergeReleaseJniLibFolders
@@ -69,21 +71,21 @@ w: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt
 > Task :app:dexBuilderRelease
 > Task :app:desugarReleaseFileDependencies
 > Task :app:mergeReleaseStartupProfile
-> Task :app:lintVitalAnalyzeRelease
 > Task :app:extractReleaseNativeSymbolTables
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:mergeExtDexRelease
 > Task :app:lintVitalReportRelease
 > Task :app:lintVitalRelease
 > Task :app:mergeReleaseArtProfile
+> Task :app:mergeReleaseGlobalSynthetics
 > Task :app:mergeReleaseShaders
 > Task :app:compileReleaseShaders NO-SOURCE
 > Task :app:generateReleaseAssets UP-TO-DATE
-> Task :app:mergeReleaseGlobalSynthetics
 > Task :app:mergeReleaseNativeDebugMetadata
 > Task :app:mergeReleaseAssets
-> Task :app:compressReleaseAssets
 > Task :app:extractReleaseVersionControlInfo
+> Task :app:compressReleaseAssets
 > Task :app:processReleaseJavaRes
-> Task :app:mergeExtDexRelease
 > Task :app:collectReleaseDependencies
 > Task :app:optimizeReleaseResources
 > Task :app:sdkReleaseDependencyData
@@ -108,6 +110,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 3m 21s
+BUILD SUCCESSFUL in 4m 20s
 51 actionable tasks: 51 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
