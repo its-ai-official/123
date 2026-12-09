@@ -30,8 +30,6 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     var busy by mutableStateOf(false)
     var status by mutableStateOf("")
     var pendingImage by mutableStateOf<AndroidBitmap?>(null)
-    var showError by mutableStateOf(false)
-    var errorMessage by mutableStateOf("")
 
     val installed = mutableStateListOf<File>()
     val onlineBots = mutableStateListOf<OnlineCfg>()
@@ -68,15 +66,13 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
             }
         } catch (e: Exception) {}
         try { refresh() } catch (e: Exception) {}
-        // Show native lib error on first launch if any
         if (!engine.libLoaded) {
-            errorMessage = engine.lastError ?: "Native library not loaded."
-            showError = true
+            status = engine.lastError ?: "Native library not loaded."
         }
     }
 
     private fun toast(msg: String) {
-        Handler(Looper.getMainLooper()).post { Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show() }
+        try { Handler(Looper.getMainLooper()).post { Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show() } } catch (e: Exception) {}
     }
 
     fun setSystem(s: String) { systemPrompt = s; prefs.edit().putString("sys", s).apply() }
@@ -98,7 +94,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     fun selectOffline(f: File) {
         if (busy) return
         if (!engine.libLoaded) {
-            toast("Native library not loaded on this device. Offline models cannot run.")
+            toast("Native library not loaded on this device.")
             return
         }
         viewModelScope.launch {
@@ -282,7 +278,6 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
 
     // ---------- chat ----------
     fun attach(uri: Uri) {
-        // Image support disabled in this stable build to prevent crashes
         status = "Image support disabled for stability."
         toast("Image support disabled for stability.")
     }
@@ -337,13 +332,13 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
             return
         }
 
-        // Offline model chat
+        // Offline model chat - double check model loaded
         if (sel is Sel.Offline) {
             if (!engine.libLoaded) {
                 toast("Native library not loaded. Offline chat unavailable.")
                 return
             }
-            if (!engine.modelLoaded && loadedPath == null) {
+            if (!engine.modelLoaded || loadedPath == null) {
                 toast("No model loaded. Please download and select a model.")
                 return
             }
@@ -351,9 +346,9 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
 
         job = viewModelScope.launch {
             var idx = -1
-            busy = true
-            var api = text
             try {
+                busy = true
+                var api = text
                 messages += Msg("user", text, api, null, null)
                 messages += Msg("assistant", "")
                 idx = messages.lastIndex
