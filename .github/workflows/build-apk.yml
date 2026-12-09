@@ -33,8 +33,8 @@ jobs:
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125" "cmake;3.22.1"
 
-      - name: Fetch llama.cpp (pinned tag b5700)
-        run: git clone --depth 1 --branch b5700 https://github.com/ggml-org/llama.cpp app/src/main/cpp/llama.cpp
+      - name: Fetch llama.cpp (pinned tag v0.9.0)
+        run: git clone --depth 1 --branch v0.9.0 https://github.com/ggml-org/llama.cpp app/src/main/cpp/llama.cpp
 
       - name: Debug keystore
         run: |
