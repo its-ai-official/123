@@ -37,7 +37,7 @@ Java_com_aiplayground_LlamaEngine_nativeLoad(JNIEnv *env, jobject, jstring path)
     if (!g_init.exchange(true)) llama_backend_init();
     std::string p = jstr(env, path);
     llama_model_params mp = llama_model_default_params();
-    mp.use_mmap = true;
+    mp.load_mode = LLAMA_LOAD_MODE_MMAP;
     llama_model *m = llama_model_load_from_file(p.c_str(), mp);
     return (jlong) m;
 }
