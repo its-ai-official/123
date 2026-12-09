@@ -1,7 +1,6 @@
 package com.aiplayground
 
 import android.app.Application
-import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
@@ -70,9 +69,9 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     }
 
     fun mmprojFile(fileName: String) = File(modelsDir, fileName.removeSuffix(".gguf") + ".mmproj")
-    fun hasVisionFile(f: File) = mmprojFile(f.name).exists()
+    fun hasVisionFile(f: File) = false
     fun isInstalled(name: String, vision: Boolean = false) =
-        File(modelsDir, name).exists() && (!vision || mmprojFile(name).exists())
+        File(modelsDir, name).exists()
 
     // ---------- model selection ----------
     fun selectOffline(f: File) {
@@ -82,11 +81,11 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
             val ok = withContext(Dispatchers.Default) {
                 if (loadedPath == f.path) true else {
                     engine.unload(); loadedPath = null
-                    engine.load(f.path, mmprojFile(f.name).path).also { if (it) loadedPath = f.path }
+                    engine.load(f.path, null).also { if (it) loadedPath = f.path }
                 }
             }
             busy = false
-            if (ok) { visionLoaded = engine.hasVision; status = ""; current = Sel.Offline(f); messages.clear(); pendingImage = null; screen = Screen.CHAT }
+            if (ok) { visionLoaded = false; status = ""; current = Sel.Offline(f); messages.clear(); pendingImage = null; screen = Screen.CHAT }
             else status = "Could not load this model (file damaged, unsupported, or not enough RAM)."
         }
     }
@@ -97,7 +96,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
 
     fun deleteModel(f: File) {
         if (loadedPath == f.path) { engine.unload(); loadedPath = null }
-        f.delete(); mmprojFile(f.name).delete(); File(f.path + ".part").delete(); refresh()
+        f.delete(); File(f.path + ".part").delete(); refresh()
     }
 
     fun saveOnline(c: OnlineCfg) {
@@ -117,15 +116,8 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
             try {
                 val tok = if (url.contains("huggingface.co")) hfToken else ""
                 val main = File(modelsDir, fileName)
-                val wMain = if (mmprojUrl != null) 0.9f else 1f
                 if (!main.exists()) Downloader.download(url, main, tok) { d, t ->
-                    dl[fileName] = if (t > 0) wMain * d / t else -1f
-                }
-                if (mmprojUrl != null) {
-                    val mm = mmprojFile(fileName)
-                    if (!mm.exists()) Downloader.download(mmprojUrl, mm, tok) { d, t ->
-                        dl[fileName] = if (t > 0) 0.9f + 0.1f * d / t else -1f
-                    }
+                    dl[fileName] = if (t > 0) d / t else -1f
                 }
                 refresh()
             } catch (e: CancellationException) { throw e
@@ -146,7 +138,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     fun hfOpen(repo: String) {
         viewModelScope.launch {
             hfBusy = true; dlError = ""; hfRepo = repo
-            try { val r = Hf.files(repo, hfToken); hfFiles = r.models; hfMmproj = r.mmproj }
+            try { val r = Hf.files(repo, hfToken); hfFiles = r.models; hfMmproj = null }
             catch (e: Exception) { dlError = "Could not list files: ${e.message}" }
             hfBusy = false
         }
@@ -156,7 +148,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     private fun getDateTimeAnswer(): String {
         val now = Date()
         val sdf = SimpleDateFormat("EEEE, dd MMMM yyyy, hh:mm:ss a", Locale.getDefault())
-        return "📅 Current date & time: ${sdf.format(now)}\n🌍 Timezone: ${TimeZone.getDefault().displayName}"
+        return "DATE: Current date & time: ${sdf.format(now)}\nTIMEZONE: ${TimeZone.getDefault().displayName}"
     }
 
     private suspend fun webSearch(query: String): String {
@@ -168,7 +160,6 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                 .build()
             httpClient.newCall(request).execute().use { response ->
                 val body = response.body?.string() ?: return@use "No results found."
-                // Simple extraction of result snippets
                 val results = mutableListOf<String>()
                 val pattern = java.util.regex.Pattern.compile(
                     "result__a[\\s\\S]*?>([^<]+)<[\\s\\S]*?result__snippet[\\s\\S]*?>([^<]+)<",
@@ -189,7 +180,8 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
 
     // ---------- chat ----------
     fun attach(uri: Uri) {
-        viewModelScope.launch { pendingImage = withContext(Dispatchers.IO) { Vision.load(getApplication(), uri) } }
+        // Image support removed in this stable build
+        status = "Image support not available in this build."
     }
     fun clearImage() { pendingImage = null }
     fun stop() { job?.cancel() }
@@ -198,16 +190,14 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
 
     fun send(text: String) {
         val sel = current ?: return
-        if (busy || (text.isBlank() && pendingImage == null)) return
-        val img = pendingImage; pendingImage = null
+        if (busy || text.isBlank()) return
 
         // Real-time / system queries handled directly
         val lower = text.lowercase()
         val instantReply = when {
             lower.contains("date") || lower.contains("time") || lower.contains("year") || lower.contains("today") -> getDateTimeAnswer()
-            lower.startsWith("search ") || lower.startsWith("web ") || lower.contains("internet") -> {
-                val q = if (lower.startsWith("search ")) text.substringAfter("search ") else
-                    if (lower.startsWith("web ")) text.substringAfter("web ") else text
+            lower.startsWith("search ") || lower.startsWith("web ") -> {
+                val q = if (lower.startsWith("search ")) text.substringAfter("search ") else text.substringAfter("web ")
                 runBlocking { webSearch(q) }
             }
             else -> null
@@ -226,23 +216,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
             var idx = -1
             try {
                 var api = text
-                var b64: String? = null
-                var genImage: Bitmap? = null
-                if (img != null) {
-                    val online = (sel as? Sel.Online)?.cfg
-                    if (online != null && online.vision) {
-                        b64 = withContext(Dispatchers.Default) { Vision.toBase64(img) }
-                        if (api.isBlank()) api = "What is in this image?"
-                    } else if (sel is Sel.Offline && engine.hasVision) {
-                        genImage = img
-                        if (api.isBlank()) api = "Describe this image in detail."
-                    } else {
-                        status = "Analyzing image…"
-                        api = withContext(Dispatchers.Default) { Vision.describe(img) } +
-                            "\n\nUser question: " + text.ifBlank { "What is in this image? Describe it." }
-                    }
-                }
-                messages += Msg("user", text.ifBlank { "(image)" }, api, img, b64)
+                messages += Msg("user", text, api, null, null)
                 messages += Msg("assistant", "")
                 idx = messages.lastIndex
                 status = if (sel is Sel.Offline) "Thinking…" else ""
@@ -251,12 +225,12 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                 when (sel) {
                     is Sel.Offline -> {
                         val err = withContext(Dispatchers.Default) {
-                            engine.generate(systemPrompt, hist, genImage) { tok ->
+                            engine.generate(systemPrompt, hist, null) { tok ->
                                 sb.append(tok); status = ""; setReply(idx, sb.toString()); isActive
                             }
                         }
                         if (err == "ERR:context") setReply(idx, "Conversation too long for this model. Start a new chat.")
-                        else if (err.isNotEmpty()) setReply(idx, sb.toString() + "\n⚠ $err")
+                        else if (err.isNotEmpty()) setReply(idx, sb.toString() + "\n! $err")
                     }
                     is Sel.Online -> OnlineEngine.stream(sel.cfg, systemPrompt, hist.takeLast(20)) { tok ->
                         sb.append(tok); setReply(idx, sb.toString())
@@ -264,7 +238,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                 }
             } catch (e: CancellationException) { throw e
             } catch (e: Exception) {
-                if (idx >= 0) setReply(idx, "⚠ ${e.message}") else status = "⚠ ${e.message}"
+                if (idx >= 0) setReply(idx, "! ${e.message}") else status = "! ${e.message}"
             } finally { busy = false; status = "" }
         }
     }
