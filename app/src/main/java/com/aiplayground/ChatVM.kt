@@ -12,7 +12,7 @@ import org.json.JSONObject
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
-import kotlin.concurrent.interval
+import android.graphics.Bitmap
 
 class ChatVM(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("aip", 0)
@@ -117,7 +117,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                 val tok = if (url.contains("huggingface.co")) hfToken else ""
                 val main = File(modelsDir, fileName)
                 if (!main.exists()) Downloader.download(url, main, tok) { d, t ->
-                    dl[fileName] = if (t > 0) d / t else -1f
+                    dl[fileName] = if (t > 0) d.toFloat() / t.toFloat() else -1f
                 }
                 refresh()
             } catch (e: CancellationException) { throw e
