@@ -55,12 +55,11 @@ Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
 "Install CMake 3.22.1 v.3.22.1" finished.
 C/C++: CMAKE_BUILD_TYPE=RelWithDebInfo
 
-> Task :app:compileReleaseKotlin
+> Task :app:compileReleaseKotlin FAILED
 e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt:22:22 Unresolved reference 'Context'.
 e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt:76:13 Unresolved reference 'mainLooper'.
 e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt:343:24 Cannot access 'var handle: Long': it is private in 'com/aiplayground/LlamaEngine'.
 
-> Task :app:compileReleaseKotlin FAILED
 > Task :app:buildCMakeRelWithDebInfo[arm64-v8a]
 WARNING: The following problems were found when resolving the SDK location:
 Where: ANDROID_HOME environment variable. Problem: Directory does not exist
@@ -87,5 +86,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 2m 23s
+BUILD FAILED in 2m 38s
 19 actionable tasks: 19 executed
