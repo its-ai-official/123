@@ -83,8 +83,8 @@ class LlamaEngine(private val context: Context) {
             val h = history.takeLast(8)
             val roles = (listOf("system") + h.map { it.role }).toTypedArray()
             val contents = (listOf(system) + h.map { it.apiText }).toTypedArray()
-            val threads = (Runtime.getRuntime().availableProcessors() - 2).coerceIn(2, 4)
-            return nativeGenerate(handle, roles, contents, 512, temp, 2048, threads, 0,
+            val threads = (Runtime.getRuntime().availableProcessors() - 2).coerceIn(1, 4)
+            return nativeGenerate(handle, roles, contents, 512, temp, 1024, threads, 0,
                 null, 0, 0, TokenCb { onToken(it) })
         } catch (e: Exception) {
             lastError = "Native generate crashed: ${e.message}"
