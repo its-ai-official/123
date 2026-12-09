@@ -90,13 +90,13 @@ fun PickScreen(vm: ChatVM) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(f.name.removeSuffix(".gguf"), fontWeight = FontWeight.Medium)
-                        Tag("${f.length() / 1048576} MB · offline" + if (vm.hasVisionFile(f)) " · 👁 vision" else "")
+                        Tag("${f.length() / 1048576} MB · offline" + if (vm.hasVisionFile(f)) " · VISION" else "")
                     }
                     TextButton({ vm.deleteModel(f) }) { Text("Delete", color = Gray) }
                 }
             }
         }
-        item { Btn("⬇  Download more models", Modifier.fillMaxWidth()) { vm.screen = Screen.DOWNLOAD } }
+        item { Btn("DOWNLOAD more models", Modifier.fillMaxWidth()) { vm.screen = Screen.DOWNLOAD } }
 
         item { Heading("Online chatbots") }
         if (vm.onlineBots.isEmpty()) item { Text("None added yet.", color = Gray) }
@@ -152,7 +152,7 @@ fun DownloadScreen(vm: ChatVM) {
         when (tab) {
             0 -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val groups = listOf(
-                    "👁  Vision — can see your photos" to CATALOG.filter { it.mmprojUrl != null },
+                    "VISION — can see your photos" to CATALOG.filter { it.mmprojUrl != null },
                     "Chat models" to CATALOG.filter { it.mmprojUrl == null && !it.uncensored },
                     "Uncensored" to CATALOG.filter { it.uncensored },
                 )
@@ -188,7 +188,7 @@ fun DownloadScreen(vm: ChatVM) {
                         items(vm.hfFiles) { f ->
                             CardBox {
                                 Text(f.name.substringAfterLast('/'), fontSize = 14.sp)
-                                Tag("${f.size / 1048576} MB" + if (vm.hfMmproj != null) "  ·  👁 vision (image file auto-included)" else "")
+                                Tag("${f.size / 1048576} MB" + if (vm.hfMmproj != null) "  ·  VISION (image file auto-included)" else "")
                                 Spacer(Modifier.height(6.dp))
                                 DlButton(vm, Hf.url(repo, f.name), f.name.substringAfterLast('/'), vm.hfMmproj?.let { Hf.url(repo, it.name) })
                             }
@@ -273,7 +273,7 @@ fun ChatScreen(vm: ChatVM) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(start = 8.dp)) {
                 Text(sel?.label ?: "", fontWeight = FontWeight.Bold, maxLines = 1)
-                Tag(if (sel is Sel.Offline) "offline · on-device" + (if (vm.visionLoaded) " · 👁 sees images" else " · images via basic recognizer") else "online")
+                Tag(if (sel is Sel.Offline) "offline · on-device" + (if (vm.visionLoaded) " · VISION sees images" else " · images via basic recognizer") else "online")
             }
             TextButton({ vm.newChat() }) { Text("New") }
             TextButton({ vm.screen = Screen.PICK }) { Text("Change") }
@@ -282,7 +282,7 @@ fun ChatScreen(vm: ChatVM) {
         LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp), state = listState,
             verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
             if (vm.messages.isEmpty()) item {
-                Text("Say hi, or tap 🖼 to attach a photo and ask about it.", color = Gray, modifier = Modifier.padding(top = 24.dp))
+                Text("Say hi, or tap [IMG] to attach a photo and ask about it.", color = Gray, modifier = Modifier.padding(top = 24.dp))
             }
             items(vm.messages.size) { i ->
                 val m = vm.messages[i]
@@ -310,7 +310,7 @@ fun ChatScreen(vm: ChatVM) {
         }
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton({ picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-                Text("🖼", fontSize = 22.sp)
+                Text("[IMG]", fontSize = 22.sp)
             }
             OutlinedTextField(input, { input = it }, Modifier.weight(1f), maxLines = 5,
                 placeholder = { Text("Message", color = Gray) }, shape = RoundedCornerShape(20.dp))
