@@ -23,7 +23,7 @@ set(MTMD_DIR ${LLAMA_DIR}/tools/mtmd)
 file(GLOB MTMD_SRC ${MTMD_DIR}/*.cpp)
 list(FILTER MTMD_SRC EXCLUDE REGEX "mtmd-cli|deprecation|test")
 add_library(mtmd_local STATIC ${MTMD_SRC})
-target_include_directories(mtmd_local PUBLIC ${MTMD_DIR} ${LLAMA_DIR}/vendor ${LLAMA_DIR}/vendor/stb ${LLAMA_DIR}/common)
+target_include_directories(mtmd_local PUBLIC ${MTMD_DIR} ${LLAMA_DIR}/vendor ${LLAMA_DIR}/vendor/stb ${LLAMA_DIR}/common ${LLAMA_DIR}/ggml/include ${LLAMA_DIR}/include)
 
 add_library(aiplayground SHARED llama_jni.cpp)
 target_link_libraries(aiplayground mtmd_local llama android log)
