@@ -298,9 +298,9 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
         }
 
         job = viewModelScope.launch {
+            var idx = -1
             try {
                 busy = true
-                var idx = -1
                 var api = text
                 messages += Msg("user", text, api, null, null)
                 messages += Msg("assistant", "")
