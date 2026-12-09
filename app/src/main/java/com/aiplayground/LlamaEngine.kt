@@ -1,9 +1,11 @@
 package com.aiplayground
 
+import android.content.Context
 import android.graphics.Bitmap
+import android.widget.Toast
 import java.io.File
 
-class LlamaEngine {
+class LlamaEngine(private val context: Context) {
     fun interface TokenCb { fun onToken(t: String): Boolean }
 
     private external fun nativeLoad(path: String): Long
@@ -19,14 +21,38 @@ class LlamaEngine {
     private var vision = 0L
     val hasVision get() = false
     var lastError: String? = null
+    var libLoaded = false
+
+    init {
+        try {
+            System.loadLibrary("aiplayground")
+            libLoaded = true
+        } catch (e: UnsatisfiedLinkError) {
+            lastError = "Native library not found on this device (unsupported architecture)."
+            libLoaded = false
+        } catch (e: Exception) {
+            lastError = "Native library load failed: ${e.message}"
+            libLoaded = false
+        }
+    }
+
+    fun showLibErrorToast() {
+        if (!libLoaded && lastError != null) {
+            Toast.makeText(context, "Native Error: $lastError", Toast.LENGTH_LONG).show()
+        }
+    }
 
     fun load(path: String, mmproj: String?): Boolean {
         lastError = null
+        if (!libLoaded) {
+            lastError = "Native library not loaded."
+            return false
+        }
         try {
             unload()
             handle = nativeLoad(path)
             if (handle == 0L) {
-                lastError = "Native load returned 0 (model file may be corrupted or unsupported)"
+                lastError = "Model load returned 0 (corrupted file, wrong format, or not enough RAM)."
                 return false
             }
             return true
@@ -50,9 +76,10 @@ class LlamaEngine {
     fun generate(system: String, history: List<Msg>, image: Bitmap?, temp: Float = 0.7f,
                  onToken: (String) -> Boolean): String {
         lastError = null
+        if (!libLoaded) return "ERR:nativelib"
         try {
             if (handle == 0L) return "ERR:nomodel"
-            val h = history.takeLast(10)
+            val h = history.takeLast(8)
             val roles = (listOf("system") + h.map { it.role }).toTypedArray()
             val contents = (listOf(system) + h.map { it.apiText }).toTypedArray()
             val threads = (Runtime.getRuntime().availableProcessors() - 2).coerceIn(2, 4)
@@ -61,18 +88,6 @@ class LlamaEngine {
         } catch (e: Exception) {
             lastError = "Native generate crashed: ${e.message}"
             return "ERR:native: ${e.message}"
-        }
-    }
-
-    companion object {
-        init {
-            try {
-                System.loadLibrary("aiplayground")
-            } catch (e: UnsatisfiedLinkError) {
-                // Native lib not available — offline models won't work, but app won't crash
-            } catch (e: Exception) {
-                // Any other load error — app won't crash
-            }
         }
     }
 }
