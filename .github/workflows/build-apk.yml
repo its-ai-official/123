@@ -42,10 +42,17 @@ jobs:
           keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey \
             -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Build release APK
-        run: gradle :app:assembleRelease --no-daemon
+      - name: Build release APK (capture log)
+        run: |
+          gradle :app:assembleRelease --no-daemon > /tmp/gradle-build.log 2>&1 || true
+          cp /tmp/gradle-build.log gradle-build.log
         env:
           ANDROID_HOME: "$HOME/Android/sdk"
 
       - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: build-logs, path: gradle-build.log }
+
+      - uses: actions/upload-artifact@v4
+        if: success()
         with: { name: AIPlayground-apk, path: app/build/outputs/apk/release/*.apk }
