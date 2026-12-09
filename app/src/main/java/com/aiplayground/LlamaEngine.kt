@@ -43,5 +43,13 @@ class LlamaEngine {
             null, 0, 0, TokenCb { onToken(it) })
     }
 
-    companion object { init { System.loadLibrary("aiplayground") } }
+    companion object {
+        init {
+            try {
+                System.loadLibrary("aiplayground")
+            } catch (e: UnsatisfiedLinkError) {
+                // Native lib not available — offline models won't work, but app won't crash
+            }
+        }
+    }
 }

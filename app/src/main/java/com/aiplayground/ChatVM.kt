@@ -57,7 +57,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
             val a = JSONArray(prefs.getString("online", "[]"))
             for (i in 0 until a.length()) onlineBots += OnlineCfg.from(a.getJSONObject(i))
         }
-        refresh()
+        runCatching { refresh() }
     }
 
     fun setSystem(s: String) { systemPrompt = s; prefs.edit().putString("sys", s).apply() }
