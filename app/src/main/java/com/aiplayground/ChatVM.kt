@@ -7,8 +7,13 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
+import okhttp3.*
 import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.*
+import kotlin.concurrent.interval
 
 class ChatVM(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("aip", 0)
@@ -23,7 +28,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
 
     val installed = mutableStateListOf<File>()
     val onlineBots = mutableStateListOf<OnlineCfg>()
-    val dl = mutableStateMapOf<String, Float>()      // fileName -> progress (0..1, -1 = unknown)
+    val dl = mutableStateMapOf<String, Float>()
     var dlError by mutableStateOf("")
     private val dlJobs = mutableMapOf<String, Job>()
 
@@ -42,6 +47,11 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     private val engine = LlamaEngine()
     private var loadedPath: String? = null
     private var job: Job? = null
+
+    private val httpClient = OkHttpClient.Builder()
+        .connectTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+        .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+        .build()
 
     init {
         runCatching {
@@ -142,6 +152,41 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // ---------- real-time info ----------
+    private fun getDateTimeAnswer(): String {
+        val now = Date()
+        val sdf = SimpleDateFormat("EEEE, dd MMMM yyyy, hh:mm:ss a", Locale.getDefault())
+        return "📅 Current date & time: ${sdf.format(now)}\n🌍 Timezone: ${TimeZone.getDefault().displayName}"
+    }
+
+    private suspend fun webSearch(query: String): String {
+        return try {
+            val url = "https://duckduckgo.com/html/?q=${java.net.URLEncoder.encode(query, "UTF-8")}"
+            val request = Request.Builder()
+                .url(url)
+                .header("User-Agent", "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36")
+                .build()
+            httpClient.newCall(request).execute().use { response ->
+                val body = response.body?.string() ?: return@use "No results found."
+                // Simple extraction of result snippets
+                val results = mutableListOf<String>()
+                val pattern = java.util.regex.Pattern.compile(
+                    "result__a[\\s\\S]*?>([^<]+)<[\\s\\S]*?result__snippet[\\s\\S]*?>([^<]+)<",
+                    java.util.regex.Pattern.DOTALL
+                )
+                val matcher = pattern.matcher(body)
+                var count = 0
+                while (matcher.find() && count < 3) {
+                    results.add("${matcher.group(1).trim()}: ${matcher.group(2).trim()}")
+                    count++
+                }
+                if (results.isEmpty()) "No web results found for: $query" else results.joinToString("\n\n")
+            }
+        } catch (e: Exception) {
+            "Web search failed: ${e.message}"
+        }
+    }
+
     // ---------- chat ----------
     fun attach(uri: Uri) {
         viewModelScope.launch { pendingImage = withContext(Dispatchers.IO) { Vision.load(getApplication(), uri) } }
@@ -155,6 +200,27 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
         val sel = current ?: return
         if (busy || (text.isBlank() && pendingImage == null)) return
         val img = pendingImage; pendingImage = null
+
+        // Real-time / system queries handled directly
+        val lower = text.lowercase()
+        val instantReply = when {
+            lower.contains("date") || lower.contains("time") || lower.contains("year") || lower.contains("today") -> getDateTimeAnswer()
+            lower.startsWith("search ") || lower.startsWith("web ") || lower.contains("internet") -> {
+                val q = if (lower.startsWith("search ")) text.substringAfter("search ") else
+                    if (lower.startsWith("web ")) text.substringAfter("web ") else text
+                runBlocking { webSearch(q) }
+            }
+            else -> null
+        }
+
+        if (instantReply != null) {
+            viewModelScope.launch {
+                messages += Msg("user", text, text, null, null)
+                messages += Msg("assistant", instantReply, instantReply, null, null)
+            }
+            return
+        }
+
         job = viewModelScope.launch {
             busy = true
             var idx = -1
@@ -189,7 +255,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                                 sb.append(tok); status = ""; setReply(idx, sb.toString()); isActive
                             }
                         }
-                        if (err == "ERR:context") setReply(idx, "⚠ Conversation too long for this model. Start a new chat.")
+                        if (err == "ERR:context") setReply(idx, "Conversation too long for this model. Start a new chat.")
                         else if (err.isNotEmpty()) setReply(idx, sb.toString() + "\n⚠ $err")
                     }
                     is Sel.Online -> OnlineEngine.stream(sel.cfg, systemPrompt, hist.takeLast(20)) { tok ->
