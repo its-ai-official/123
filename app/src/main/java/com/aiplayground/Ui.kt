@@ -292,8 +292,9 @@ fun ChatScreen(vm: ChatVM) {
                         Modifier.widthIn(max = 320.dp).clip(Shape)
                             .border(1.dp, if (user) Color.White else Line, Shape).padding(10.dp)
                     ) {
-                        m.image?.let {
-                            Image(it.asImageBitmap(), null, Modifier.heightIn(max = 220.dp).clip(RoundedCornerShape(8.dp)))
+                        m.image?.let { bitmap ->
+                            val imageBitmap = bitmap.asImageBitmap()
+                            Image(imageBitmap, contentDescription = null, modifier = Modifier.heightIn(max = 220.dp).clip(RoundedCornerShape(8.dp)))
                             Spacer(Modifier.height(6.dp))
                         }
                         SelectionContainer { Text(m.text.ifEmpty { "…" }) }
@@ -302,9 +303,10 @@ fun ChatScreen(vm: ChatVM) {
             }
         }
         if (vm.status.isNotEmpty()) Text(vm.status, color = Gray, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
-        vm.pendingImage?.let {
+        vm.pendingImage?.let { bitmap ->
+            val imageBitmap = bitmap.asImageBitmap()
             Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Image(it.asImageBitmap(), null, Modifier.height(56.dp).clip(RoundedCornerShape(8.dp)))
+                Image(imageBitmap, contentDescription = null, modifier = Modifier.height(56.dp).clip(RoundedCornerShape(8.dp)))
                 TextButton({ vm.clearImage() }) { Text("Remove") }
             }
         }
