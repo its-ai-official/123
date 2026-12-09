@@ -3,6 +3,7 @@ package com.aiplayground
 import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,6 +19,7 @@ import android.graphics.Bitmap as AndroidBitmap
 class ChatVM(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("aip", 0)
     val modelsDir = File(app.filesDir, "models").apply { mkdirs() }
+    private val ctx: Context = app.applicationContext
 
     var screen by mutableStateOf(Screen.PICK)
     var current by mutableStateOf<Sel?>(null)
@@ -25,6 +27,8 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     var busy by mutableStateOf(false)
     var status by mutableStateOf("")
     var pendingImage by mutableStateOf<AndroidBitmap?>(null)
+    var showError by mutableStateOf(false)
+    var errorMessage by mutableStateOf("")
 
     val installed = mutableStateListOf<File>()
     val onlineBots = mutableStateListOf<OnlineCfg>()
@@ -44,7 +48,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     var hfToken by mutableStateOf(prefs.getString("hf", "")!!)
         private set
 
-    private val engine = LlamaEngine()
+    private val engine = LlamaEngine(ctx)
     private var loadedPath: String? = null
     private var job: Job? = null
 
@@ -61,6 +65,15 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
             }
         } catch (e: Exception) {}
         try { refresh() } catch (e: Exception) {}
+        // Show native lib error on first launch if any
+        if (!engine.libLoaded) {
+            errorMessage = engine.lastError ?: "Native library not loaded."
+            showError = true
+        }
+    }
+
+    private fun toast(msg: String) {
+        ctx.mainLooper.post { Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show() }
     }
 
     fun setSystem(s: String) { systemPrompt = s; prefs.edit().putString("sys", s).apply() }
@@ -81,6 +94,10 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     // ---------- model selection ----------
     fun selectOffline(f: File) {
         if (busy) return
+        if (!engine.libLoaded) {
+            toast("Native library not loaded on this device. Offline models cannot run.")
+            return
+        }
         viewModelScope.launch {
             try {
                 busy = true; status = "Loading ${f.name}…"
@@ -103,12 +120,15 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                     messages.clear()
                     pendingImage = null
                     screen = Screen.CHAT
+                    toast("Model loaded: ${f.name.removeSuffix(".gguf")}")
                 } else {
-                    status = engine.lastError ?: "Could not load this model (file damaged, unsupported, or not enough RAM)."
+                    status = engine.lastError ?: "Could not load this model."
+                    toast(status)
                 }
             } catch (e: Exception) {
                 busy = false
                 status = "Error loading model: ${e.message}"
+                toast(status)
             }
         }
     }
@@ -119,6 +139,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
             messages.clear()
             pendingImage = null
             screen = Screen.CHAT
+            toast("Online bot: ${c.name}")
         } catch (e: Exception) {}
     }
 
@@ -162,13 +183,17 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                 val tok = if (url.contains("huggingface.co")) hfToken else ""
                 val main = File(modelsDir, fileName)
                 if (!main.exists()) {
+                    toast("Downloading $fileName…")
                     Downloader.download(url, main, tok) { d, t ->
                         dl[fileName] = if (t > 0) d.toFloat() / t.toFloat() else -1f
                     }
+                    toast("Download complete: $fileName")
+                } else {
+                    toast("Already installed: $fileName")
                 }
                 refresh()
             } catch (e: CancellationException) { throw e
-            } catch (e: Exception) { dlError = "$fileName: ${e.message}"
+            } catch (e: Exception) { dlError = "$fileName: ${e.message}"; toast(dlError)
             } finally {
                 dl.remove(fileName)
                 dlJobs.remove(fileName)
@@ -190,6 +215,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                 hfRepos = Hf.search(q.ifBlank { "uncensored" }, hfToken)
             } catch (e: Exception) {
                 dlError = "Search failed: ${e.message}"
+                toast(dlError)
             } finally {
                 hfBusy = false
             }
@@ -206,6 +232,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                 hfMmproj = null
             } catch (e: Exception) {
                 dlError = "Could not list files: ${e.message}"
+                toast(dlError)
             } finally {
                 hfBusy = false
             }
@@ -252,8 +279,9 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
 
     // ---------- chat ----------
     fun attach(uri: Uri) {
-        // Image support removed in this stable build — prevents crashes
-        status = "Image support not available in this build."
+        // Image support disabled in this stable build to prevent crashes
+        status = "Image support disabled for stability."
+        toast("Image support disabled for stability.")
     }
     fun clearImage() {
         try { pendingImage = null } catch (e: Exception) {}
@@ -272,9 +300,18 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
 
     fun send(text: String) {
         val sel = current
-        if (sel == null) return
-        if (busy) return
-        if (text.isBlank()) return
+        if (sel == null) {
+            toast("Please select a model first.")
+            return
+        }
+        if (busy) {
+            toast("Already processing. Please wait.")
+            return
+        }
+        if (text.isBlank()) {
+            toast("Please type a message.")
+            return
+        }
 
         // Real-time / system queries handled directly (no model needed)
         val lower = text.lowercase()
@@ -295,6 +332,18 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                 } catch (e: Exception) {}
             }
             return
+        }
+
+        // Offline model chat
+        if (sel is Sel.Offline) {
+            if (!engine.libLoaded) {
+                toast("Native library not loaded. Offline chat unavailable.")
+                return
+            }
+            if (engine.handle == 0L && loadedPath == null) {
+                toast("No model loaded. Please download and select a model.")
+                return
+            }
         }
 
         job = viewModelScope.launch {
@@ -325,12 +374,19 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                         }
                         if (err == "ERR:context") {
                             setReply(idx, "Conversation too long for this model. Start a new chat.")
+                            toast("Conversation too long.")
                         } else if (err == "ERR:nomodel") {
                             setReply(idx, "No model loaded. Please download and select a model first.")
+                            toast("No model loaded.")
+                        } else if (err == "ERR:nativelib") {
+                            setReply(idx, "Native library not loaded on this device.")
+                            toast("Native library not loaded.")
                         } else if (err.isNotEmpty() && err != "ERR:exception") {
                             setReply(idx, sb.toString() + "\n! $err")
+                            toast("$err")
                         } else if (err == "ERR:exception") {
                             setReply(idx, sb.toString() + "\n! Native error: ${engine.lastError ?: "unknown"}")
+                            toast("Native error: ${engine.lastError ?: "unknown"}")
                         }
                     }
                     is Sel.Online -> {
@@ -341,6 +397,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                             }
                         } catch (e: Exception) {
                             setReply(idx, "Online error: ${e.message}")
+                            toast("Online error: ${e.message}")
                         }
                     }
                 }
@@ -352,6 +409,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                 } else {
                     status = "! ${e.message}"
                 }
+                toast("Error: ${e.message}")
             } finally {
                 busy = false
                 status = ""
