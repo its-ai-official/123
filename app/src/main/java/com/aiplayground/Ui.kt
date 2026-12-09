@@ -206,7 +206,7 @@ fun DownloadScreen(vm: ChatVM) {
                 else if (url.isNotBlank()) Text("Link must end in .gguf", color = Gray)
                 Heading("Hugging Face token (optional)")
                 Tag("Needed only for gated models. Never leaves your phone except to huggingface.co.")
-                OutlinedTextField(tok, { tok = it; vm.setHfToken(it) }, Modifier.fillMaxWidth(), singleLine = true,
+                OutlinedTextField(tok, { tok = it; vm.saveHfToken(it) }, Modifier.fillMaxWidth(), singleLine = true,
                     visualTransformation = PasswordVisualTransformation())
             }
         }

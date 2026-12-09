@@ -52,7 +52,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     }
 
     fun setSystem(s: String) { systemPrompt = s; prefs.edit().putString("sys", s).apply() }
-    fun setHfToken(s: String) { hfToken = s.trim(); prefs.edit().putString("hf", hfToken).apply() }
+    fun saveHfToken(s: String) { hfToken = s.trim(); prefs.edit().putString("hf", hfToken).apply() }
 
     fun refresh() {
         installed.clear()
