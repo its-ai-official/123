@@ -56,147 +56,39 @@ Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
 C/C++: CMAKE_BUILD_TYPE=RelWithDebInfo
 
 > Task :app:compileReleaseKotlin
-e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output:
-    1. Kotlin compile daemon is ready
-e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt:16:26 Unresolved reference 'interval'.
+e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt:15:26 Unresolved reference 'interval'.
+e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt:26:25 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt:26:25 Property delegate must have a 'getValue(ChatVM, KMutableProperty1<*, *>)' method. None of the following functions is applicable:
+fun FloatState.getValue(thisObj: Any?, property: KProperty<*>): Float
+fun DoubleState.getValue(thisObj: Any?, property: KProperty<*>): Double
+fun IntState.getValue(thisObj: Any?, property: KProperty<*>): Int
+fun LongState.getValue(thisObj: Any?, property: KProperty<*>): Long
+fun <T> State<T>.getValue(thisObj: Any?, property: KProperty<*>): T
+e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt:26:25 Property delegate must have a 'setValue(ChatVM, KMutableProperty1<ChatVM, ERROR CLASS: Ambiguity: getValue, [androidx/compose/runtime/getValue, androidx/compose/runtime/getValue, androidx/compose/runtime/getValue, androidx/compose/runtime/getValue, androidx/compose/runtime/getValue]>, ERROR CLASS: Ambiguity: getValue, [androidx/compose/runtime/getValue, androidx/compose/runtime/getValue, androidx/compose/runtime/getValue, androidx/compose/runtime/getValue, androidx/compose/runtime/getValue])' method. None of the following functions is applicable:
+fun <T> MutableState<T>.setValue(thisObj: Any?, property: KProperty<*>, value: T): Unit
+e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt:26:40 Unresolved reference 'Bitmap'.
+e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt:26:49 Null cannot be a value of a non-null type 'T'.
+e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/ChatVM.kt:120:36 Argument type mismatch: actual type is 'it(kotlin.Number & kotlin.Comparable<CapturedType(*)>)', but 'kotlin.Float' was expected.
+e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/Ui.kt:305:26 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/Ui.kt:305:26 Unresolved reference. None of the following candidates is applicable because of a receiver type mismatch:
+fun <T, R> T.let(block: (T) -> R): R
+    [R|Contract description]
+     <
+        CallsInPlace(block, EXACTLY_ONCE)
+    >
+e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/Ui.kt:305:30 Cannot infer type for this parameter. Please specify it explicitly.
+e: file:///home/runner/work/123/123/app/src/main/java/com/aiplayground/Ui.kt:306:13 @Composable invocations can only happen from the context of a @Composable function
 
 > Task :app:compileReleaseKotlin FAILED
 > Task :app:buildCMakeRelWithDebInfo[arm64-v8a]
-C/C++: ninja: Entering directory `/home/runner/work/123/123/app/.cxx/RelWithDebInfo/726p286l/arm64-v8a'
-C/C++: : && /usr/local/lib/android/sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android26 --sysroot=/usr/local/lib/android/sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -fPIC -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -O2 -g -DNDEBUG  -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments  -Wl,--gc-sections -shared -Wl,-soname,libaiplayground.so -o /home/runner/work/123/123/app/build/intermediates/cxx/RelWithDebInfo/726p286l/obj/arm64-v8a/libaiplayground.so CMakeFiles/aiplayground.dir/llama_jni.cpp.o  libmtmd_local.a  llama.cpp/src/libllama.a  -landroid  -llog  llama.cpp/ggml/src/libggml.a  llama.cpp/ggml/src/libggml-cpu.a  llama.cpp/ggml/src/libggml-base.a  -pthread  -lm  -ldl  -latomic -lm && :
-C/C++: ld.lld: error: undefined symbol: hash_sha256_hex(void const*, unsigned long)
-C/C++: >>> referenced by mtmd-helper.cpp:384 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/mtmd-helper.cpp:384)
-C/C++: >>>               mtmd-helper.cpp.o:(mtmd_helper_bitmap_init_from_buf) in archive libmtmd_local.a
-C/C++: ld.lld: error: undefined symbol: clip_graph_nemotron_transcribe::encode_windows(clip_ctx*, clip_model const&, clip_encode_params*)
-C/C++: >>> referenced by clip.cpp:5581 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5581)
-C/C++: >>>               clip.cpp.o:(clip_image_encode(clip_ctx*, int, clip_image_f32 const*, std::__ndk1::vector<float, std::__ndk1::allocator<float>>&)) in archive libmtmd_local.a
-C/C++: >>> referenced by clip.cpp:5581 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5581)
-C/C++: >>>               clip.cpp.o:(clip_image_batch_encode(clip_ctx*, int, clip_image_f32_batch const*, std::__ndk1::vector<float, std::__ndk1::allocator<float>>&)) in archive libmtmd_local.a
-C/C++: ld.lld: error: undefined symbol: list_lfm3a_state_slots(clip_hparams const&, clip_model const&)
-C/C++: >>> referenced by clip.cpp:7184 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:7184)
-C/C++: >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-C/C++: >>> referenced by clip.cpp:7188 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:7188)
-C/C++: >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-C/C++: >>> referenced by clip.cpp:7715 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:7715)
-C/C++: >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-C/C++: >>> referenced 1 more times
-C/C++: ld.lld: error: undefined symbol: clip_graph_soprano::decode_spectrum(clip_model const&, std::__ndk1::vector<float, std::__ndk1::allocator<float>> const&, std::__ndk1::vector<float, std::__ndk1::allocator<float>>&)
-C/C++: >>> referenced by clip.cpp:7700 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:7700)
-C/C++: >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-C/C++: ld.lld: error: undefined symbol: list_c2w_state_slots(clip_hparams const&, clip_model const&)
-C/C++: >>> referenced by clip.cpp:5589 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5589)
-C/C++: >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-C/C++: >>> referenced by clip.cpp:5589 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5589)
-C/C++: >>>               clip.cpp.o:(clip_gen_state_init(clip_ctx*, unsigned int)) in archive libmtmd_local.a
-C/C++: >>> referenced by clip.cpp:5589 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5589)
-C/C++: >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)::$_4::operator()() const) in archive libmtmd_local.a
-C/C++: ld.lld: error: undefined symbol: list_pockettts_state_slots(clip_hparams const&, clip_model const&)
-C/C++: >>> referenced by clip.cpp:5590 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5590)
-C/C++: >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-C/C++: >>> referenced by clip.cpp:5590 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5590)
-C/C++: >>>               clip.cpp.o:(clip_gen_state_init(clip_ctx*, unsigned int)) in archive libmtmd_local.a
-C/C++: >>> referenced by clip.cpp:5590 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5590)
-C/C++: >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)::$_4::operator()() const) in archive libmtmd_local.a
-C/C++: ld.lld: error: undefined symbol: list_lfm3a_gen_state_slots(clip_hparams const&, clip_model const&)
-C/C++: >>> referenced by clip.cpp:5591 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5591)
-C/C++: >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-C/C++: >>> referenced by clip.cpp:5591 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5591)
-C/C++: >>>               clip.cpp.o:(clip_gen_state_init(clip_ctx*, unsigned int)) in archive libmtmd_local.a
-C/C++: >>> referenced by clip.cpp:5591 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5591)
-C/C++: >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)::$_4::operator()() const) in archive libmtmd_local.a
-C/C++: ld.lld: error: undefined symbol: vtable for clip_graph_siglip
-C/C++: >>> referenced by models.h:17 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:17)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> referenced by models.h:17 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:17)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-C/C++: ld.lld: error: undefined symbol: vtable for clip_graph_whisper_enc
-C/C++: >>> referenced by models.h:180 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:180)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> referenced by models.h:180 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:180)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-C/C++: ld.lld: error: undefined symbol: vtable for clip_graph_llava
-C/C++: >>> referenced by models.h:175 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:175)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> referenced by models.h:175 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:175)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-C/C++: ld.lld: error: undefined symbol: vtable for clip_graph_minicpmv4_6
-C/C++: >>> referenced by models.h:123 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:123)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> referenced by models.h:123 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:123)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-C/C++: ld.lld: error: undefined symbol: vtable for clip_graph_deepseek4v
-C/C++: >>> referenced by models.h:55 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:55)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> referenced by models.h:55 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:55)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-C/C++: ld.lld: error: undefined symbol: vtable for clip_graph_glm4v
-C/C++: >>> referenced by models.h:283 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:283)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> referenced by models.h:283 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:283)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-C/C++: ld.lld: error: undefined symbol: vtable for clip_graph_pixtral
-C/C++: >>> referenced by models.h:50 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:50)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> referenced by models.h:50 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:50)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-C/C++: ld.lld: error: undefined symbol: vtable for clip_graph_qwen2vl
-C/C++: >>> referenced by models.h:60 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:60)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> referenced by models.h:60 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:60)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-C/C++: ld.lld: error: undefined symbol: vtable for clip_graph_conformer
-C/C++: >>> referenced by models.h:205 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:205)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> referenced by models.h:205 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:205)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-C/C++: ld.lld: error: undefined symbol: vtable for clip_graph_dotsocr
-C/C++: >>> referenced by models.h:160 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:160)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> referenced by models.h:160 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:160)
-C/C++: >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-C/C++: >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-C/C++: ld.lld: error: undefined symbol: vtable for clip_graph_mobilenetv5
-C/C++: >>> referenced by models.h:293 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:293)
-C/C++: >>>               clip.cpp.o:(std::__ndk1::__unique_if<clip_graph_mobilenetv5>::__unique_single std::__ndk1::make_unique[abi:v170000]<clip_graph_mobilenetv5, clip_ctx*&, clip_image_f32 const&>(clip_ctx*&, clip_image_f32 const&)) in archive libmtmd_local.a
-C/C++: >>> referenced by models.h:293 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:293)
-C/C++: >>>               clip.cpp.o:(std::__ndk1::__unique_if<clip_graph_mobilenetv5>::__unique_single std::__ndk1::make_unique[abi:v170000]<clip_graph_mobilenetv5, clip_ctx*&, clip_image_f32 const&>(clip_ctx*&, clip_image_f32 const&)) in archive libmtmd_local.a
-C/C++: >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-C/C++: ld.lld: error: undefined symbol: vtable for clip_graph_gemma4v
-C/C++: >>> referenced by models.h:22 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:22)
-C/C++: >>>               clip.cpp.o:(std::__ndk1::__unique_if<clip_graph_gemma4v>::__unique_single std::__ndk1::make_unique[abi:v170000]<clip_graph_gemma4v, clip_ctx*&, clip_image_f32 const&>(clip_ctx*&, clip_image_f32 const&)) in archive libmtmd_local.a
-C/C++: >>> referenced by models.h:22 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:22)
-C/C++: >>>               clip.cpp.o:(std::__ndk1::__unique_if<clip_graph_gemma4v>::__unique_single std::__ndk1::make_unique[abi:v170000]<clip_graph_gemma4v, clip_ctx*&, clip_image_f32 const&>(clip_ctx*&, clip_image_f32 const&)) in archive libmtmd_local.a
-C/C++: >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-C/C++: ld.lld: error: undefined symbol: vtable for clip_graph_gemma4uv
-C/C++: >>> referenced by models.h:29 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:29)
-C/C++: >>>               clip.cpp.o:(std::__ndk1::__unique_if<clip_graph_gemma4uv>::__unique_single std::__ndk1::make_unique[abi:v170000]<clip_graph_gemma4uv, clip_ctx*&, clip_image_f32 const&>(clip_ctx*&, clip_image_f32 const&)) in archive libmtmd_local.a
-C/C++: >>> referenced by models.h:29 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:29)
-C/C++: >>>               clip.cpp.o:(std::__ndk1::__unique_if<clip_graph_gemma4uv>::__unique_single std::__ndk1::make_unique[abi:v170000]<clip_graph_gemma4uv, clip_ctx*&, clip_image_f32 const&>(clip_ctx*&, clip_image_f32 const&)) in archive libmtmd_local.a
-C/C++: >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-C/C++: ld.lld: error: too many errors emitted, stopping now (use --error-limit=0 to see all errors)
-C/C++: clang++: error: linker command failed with exit code 1 (use -v to see invocation)
-C/C++: ninja: build stopped: subcommand failed.
-
-> Task :app:buildCMakeRelWithDebInfo[arm64-v8a] FAILED
 WARNING: The following problems were found when resolving the SDK location:
 Where: ANDROID_HOME environment variable. Problem: Directory does not exist
 
 
 [Incubating] Problems report is available at: file:///home/runner/work/123/123/build/reports/problems/problems-report.html
 
-FAILURE: Build completed with 2 failures.
+FAILURE: Build failed with an exception.
 
-1: Task failed with an exception.
------------
 * What went wrong:
 Execution failed for task ':app:compileReleaseKotlin' (registered by plugin 'org.jetbrains.kotlin.android').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
@@ -207,255 +99,6 @@ Execution failed for task ':app:compileReleaseKotlin' (registered by plugin 'org
 > Run with --info or --debug option to get more log output.
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 > Get more help at https://help.gradle.org.
-==============================================================================
-
-2: Task failed with an exception.
------------
-* What went wrong:
-Execution failed for task ':app:buildCMakeRelWithDebInfo[arm64-v8a]' (registered by plugin 'com.android.internal.application').
-> com.android.ide.common.process.ProcessException: ninja: Entering directory `/home/runner/work/123/123/app/.cxx/RelWithDebInfo/726p286l/arm64-v8a'
-  [1/85] Building CXX object CMakeFiles/aiplayground.dir/llama_jni.cpp.o
-  [2/85] Building CXX object CMakeFiles/mtmd_local.dir/llama.cpp/tools/mtmd/mtmd-helper-gen.cpp.o
-  [3/85] Building CXX object CMakeFiles/mtmd_local.dir/llama.cpp/tools/mtmd/mtmd-image.cpp.o
-  [4/85] Building CXX object CMakeFiles/mtmd_local.dir/llama.cpp/tools/mtmd/mtmd-audio.cpp.o
-  [5/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-base.dir/ggml.cpp.o
-  [6/85] Building C object llama.cpp/ggml/src/CMakeFiles/ggml-base.dir/ggml-alloc.c.o
-  [7/85] Building C object llama.cpp/ggml/src/CMakeFiles/ggml-base.dir/ggml.c.o
-  [8/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-base.dir/ggml-backend.cpp.o
-  [9/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-base.dir/ggml-opt.cpp.o
-  [10/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-base.dir/ggml-threading.cpp.o
-  [11/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-base.dir/ggml-backend-meta.cpp.o
-  [12/85] Building CXX object CMakeFiles/mtmd_local.dir/llama.cpp/tools/mtmd/mtmd.cpp.o
-  [13/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml-backend-dl.cpp.o
-  [14/85] Building C object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.c.o
-  [15/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml.dir/ggml-backend-reg.cpp.o
-  [16/85] Building C object llama.cpp/ggml/src/CMakeFiles/ggml-base.dir/ggml-quants.c.o
-  [17/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/hbm.cpp.o
-  [18/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ggml-cpu.cpp.o
-  [19/85] Building C object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/quants.c.o
-  [20/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-base.dir/gguf.cpp.o
-  [21/85] Linking CXX static library llama.cpp/ggml/src/libggml-base.a
-  [22/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/traits.cpp.o
-  [23/85] Building CXX object CMakeFiles/mtmd_local.dir/llama.cpp/tools/mtmd/mtmd-helper.cpp.o
-  [24/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/amx.cpp.o
-  [25/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled-kernel.cpp.o
-  [26/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/amx/mmq.cpp.o
-  [27/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/tiled/tiled.cpp.o
-  [28/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/vec.cpp.o
-  [29/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/binary-ops.cpp.o
-  [30/85] Building C object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/arm/quants.c.o
-  [31/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/repack.cpp.o
-  [32/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/unary-ops.cpp.o
-  [33/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/arch/arm/repack.cpp.o
-  [34/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/llamafile/sgemm.cpp.o
-  [35/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/Unity/unity_10_cxx.cxx.o
-  [36/85] Building CXX object CMakeFiles/mtmd_local.dir/llama.cpp/tools/mtmd/clip.cpp.o
-  [37/85] Linking CXX static library libmtmd_local.a
-  [38/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/Unity/unity_8_cxx.cxx.o
-  [39/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/Unity/unity_9_cxx.cxx.o
-  [40/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/Unity/unity_7_cxx.cxx.o
-  [41/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/Unity/unity_6_cxx.cxx.o
-  [42/85] Building CXX object llama.cpp/ggml/src/CMakeFiles/ggml-cpu.dir/ggml-cpu/ops.cpp.o
-  [43/85] Linking CXX static library llama.cpp/ggml/src/libggml-cpu.a
-  [44/85] Linking CXX static library llama.cpp/ggml/src/libggml.a
-  [45/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/Unity/unity_5_cxx.cxx.o
-  [46/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/Unity/unity_4_cxx.cxx.o
-  [47/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/Unity/unity_0_cxx.cxx.o
-  [48/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/Unity/unity_2_cxx.cxx.o
-  [49/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/Unity/unity_3_cxx.cxx.o
-  [50/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-kv-cache-iswa.cpp.o
-  [51/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-arch.cpp.o
-  [52/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama.cpp.o
-  [53/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/Unity/unity_1_cxx.cxx.o
-  [54/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-cparams.cpp.o
-  [55/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-chat.cpp.o
-  [56/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-hparams.cpp.o
-  [57/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-adapter.cpp.o
-  [58/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-io.cpp.o
-  [59/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-impl.cpp.o
-  [60/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-batch.cpp.o
-  [61/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-kv-cache-dsa.cpp.o
-  [62/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-kv-cache-dsa-iswa.cpp.o
-  [63/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-graph.cpp.o
-  [64/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-grammar.cpp.o
-  [65/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-context.cpp.o
-  [66/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-memory.cpp.o
-  [67/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-kv-cache-msa.cpp.o
-  [68/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-memory-hybrid.cpp.o
-  [69/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-kv-cache-dsv4.cpp.o
-  [70/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-moe-cache.cpp.o
-  [71/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-memory-hybrid-iswa.cpp.o
-  [72/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-kv-cache.cpp.o
-  [73/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-memory-recurrent.cpp.o
-  [74/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-memory-hybrid-idx.cpp.o
-  [75/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-mmap.cpp.o
-  [76/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-model-saver.cpp.o
-  [77/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-quant.cpp.o
-  [78/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-model-loader.cpp.o
-  [79/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-vocab.cpp.o
-  [80/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-sampler.cpp.o
-  [81/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/unicode-data.cpp.o
-  [82/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/llama-model.cpp.o
-  [83/85] Building CXX object llama.cpp/src/CMakeFiles/llama.dir/unicode.cpp.o
-  [84/85] Linking CXX static library llama.cpp/src/libllama.a
-  [85/85] Linking CXX shared library /home/runner/work/123/123/app/build/intermediates/cxx/RelWithDebInfo/726p286l/obj/arm64-v8a/libaiplayground.so
-  FAILED: /home/runner/work/123/123/app/build/intermediates/cxx/RelWithDebInfo/726p286l/obj/arm64-v8a/libaiplayground.so 
-  : && /usr/local/lib/android/sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android26 --sysroot=/usr/local/lib/android/sdk/ndk/26.1.10909125/toolchains/llvm/prebuilt/linux-x86_64/sysroot -fPIC -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security   -O2 -g -DNDEBUG  -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments  -Wl,--gc-sections -shared -Wl,-soname,libaiplayground.so -o /home/runner/work/123/123/app/build/intermediates/cxx/RelWithDebInfo/726p286l/obj/arm64-v8a/libaiplayground.so CMakeFiles/aiplayground.dir/llama_jni.cpp.o  libmtmd_local.a  llama.cpp/src/libllama.a  -landroid  -llog  llama.cpp/ggml/src/libggml.a  llama.cpp/ggml/src/libggml-cpu.a  llama.cpp/ggml/src/libggml-base.a  -pthread  -lm  -ldl  -latomic -lm && :
-  ld.lld: error: undefined symbol: hash_sha256_hex(void const*, unsigned long)
-  >>> referenced by mtmd-helper.cpp:384 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/mtmd-helper.cpp:384)
-  >>>               mtmd-helper.cpp.o:(mtmd_helper_bitmap_init_from_buf) in archive libmtmd_local.a
-  
-  ld.lld: error: undefined symbol: clip_graph_nemotron_transcribe::encode_windows(clip_ctx*, clip_model const&, clip_encode_params*)
-  >>> referenced by clip.cpp:5581 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5581)
-  >>>               clip.cpp.o:(clip_image_encode(clip_ctx*, int, clip_image_f32 const*, std::__ndk1::vector<float, std::__ndk1::allocator<float>>&)) in archive libmtmd_local.a
-  >>> referenced by clip.cpp:5581 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5581)
-  >>>               clip.cpp.o:(clip_image_batch_encode(clip_ctx*, int, clip_image_f32_batch const*, std::__ndk1::vector<float, std::__ndk1::allocator<float>>&)) in archive libmtmd_local.a
-  
-  ld.lld: error: undefined symbol: list_lfm3a_state_slots(clip_hparams const&, clip_model const&)
-  >>> referenced by clip.cpp:7184 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:7184)
-  >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-  >>> referenced by clip.cpp:7188 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:7188)
-  >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-  >>> referenced by clip.cpp:7715 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:7715)
-  >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-  >>> referenced 1 more times
-  
-  ld.lld: error: undefined symbol: clip_graph_soprano::decode_spectrum(clip_model const&, std::__ndk1::vector<float, std::__ndk1::allocator<float>> const&, std::__ndk1::vector<float, std::__ndk1::allocator<float>>&)
-  >>> referenced by clip.cpp:7700 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:7700)
-  >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-  
-  ld.lld: error: undefined symbol: list_c2w_state_slots(clip_hparams const&, clip_model const&)
-  >>> referenced by clip.cpp:5589 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5589)
-  >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-  >>> referenced by clip.cpp:5589 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5589)
-  >>>               clip.cpp.o:(clip_gen_state_init(clip_ctx*, unsigned int)) in archive libmtmd_local.a
-  >>> referenced by clip.cpp:5589 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5589)
-  >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)::$_4::operator()() const) in archive libmtmd_local.a
-  
-  ld.lld: error: undefined symbol: list_pockettts_state_slots(clip_hparams const&, clip_model const&)
-  >>> referenced by clip.cpp:5590 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5590)
-  >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-  >>> referenced by clip.cpp:5590 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5590)
-  >>>               clip.cpp.o:(clip_gen_state_init(clip_ctx*, unsigned int)) in archive libmtmd_local.a
-  >>> referenced by clip.cpp:5590 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5590)
-  >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)::$_4::operator()() const) in archive libmtmd_local.a
-  
-  ld.lld: error: undefined symbol: list_lfm3a_gen_state_slots(clip_hparams const&, clip_model const&)
-  >>> referenced by clip.cpp:5591 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5591)
-  >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)) in archive libmtmd_local.a
-  >>> referenced by clip.cpp:5591 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5591)
-  >>>               clip.cpp.o:(clip_gen_state_init(clip_ctx*, unsigned int)) in archive libmtmd_local.a
-  >>> referenced by clip.cpp:5591 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/clip.cpp:5591)
-  >>>               clip.cpp.o:(clip_encode(clip_ctx*, clip_encode_params*)::$_4::operator()() const) in archive libmtmd_local.a
-  
-  ld.lld: error: undefined symbol: vtable for clip_graph_siglip
-  >>> referenced by models.h:17 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:17)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> referenced by models.h:17 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:17)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-  
-  ld.lld: error: undefined symbol: vtable for clip_graph_whisper_enc
-  >>> referenced by models.h:180 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:180)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> referenced by models.h:180 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:180)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-  
-  ld.lld: error: undefined symbol: vtable for clip_graph_llava
-  >>> referenced by models.h:175 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:175)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> referenced by models.h:175 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:175)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-  
-  ld.lld: error: undefined symbol: vtable for clip_graph_minicpmv4_6
-  >>> referenced by models.h:123 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:123)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> referenced by models.h:123 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:123)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-  
-  ld.lld: error: undefined symbol: vtable for clip_graph_deepseek4v
-  >>> referenced by models.h:55 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:55)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> referenced by models.h:55 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:55)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-  
-  ld.lld: error: undefined symbol: vtable for clip_graph_glm4v
-  >>> referenced by models.h:283 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:283)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> referenced by models.h:283 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:283)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-  
-  ld.lld: error: undefined symbol: vtable for clip_graph_pixtral
-  >>> referenced by models.h:50 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:50)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> referenced by models.h:50 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:50)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-  
-  ld.lld: error: undefined symbol: vtable for clip_graph_qwen2vl
-  >>> referenced by models.h:60 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:60)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> referenced by models.h:60 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:60)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-  
-  ld.lld: error: undefined symbol: vtable for clip_graph_conformer
-  >>> referenced by models.h:205 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:205)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> referenced by models.h:205 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:205)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-  
-  ld.lld: error: undefined symbol: vtable for clip_graph_dotsocr
-  >>> referenced by models.h:160 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:160)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> referenced by models.h:160 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:160)
-  >>>               clip.cpp.o:(clip_get_graph_builder(clip_ctx*, clip_image_f32_batch const&, clip_encode_params const*)) in archive libmtmd_local.a
-  >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-  
-  ld.lld: error: undefined symbol: vtable for clip_graph_mobilenetv5
-  >>> referenced by models.h:293 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:293)
-  >>>               clip.cpp.o:(std::__ndk1::__unique_if<clip_graph_mobilenetv5>::__unique_single std::__ndk1::make_unique[abi:v170000]<clip_graph_mobilenetv5, clip_ctx*&, clip_image_f32 const&>(clip_ctx*&, clip_image_f32 const&)) in archive libmtmd_local.a
-  >>> referenced by models.h:293 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:293)
-  >>>               clip.cpp.o:(std::__ndk1::__unique_if<clip_graph_mobilenetv5>::__unique_single std::__ndk1::make_unique[abi:v170000]<clip_graph_mobilenetv5, clip_ctx*&, clip_image_f32 const&>(clip_ctx*&, clip_image_f32 const&)) in archive libmtmd_local.a
-  >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-  
-  ld.lld: error: undefined symbol: vtable for clip_graph_gemma4v
-  >>> referenced by models.h:22 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:22)
-  >>>               clip.cpp.o:(std::__ndk1::__unique_if<clip_graph_gemma4v>::__unique_single std::__ndk1::make_unique[abi:v170000]<clip_graph_gemma4v, clip_ctx*&, clip_image_f32 const&>(clip_ctx*&, clip_image_f32 const&)) in archive libmtmd_local.a
-  >>> referenced by models.h:22 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:22)
-  >>>               clip.cpp.o:(std::__ndk1::__unique_if<clip_graph_gemma4v>::__unique_single std::__ndk1::make_unique[abi:v170000]<clip_graph_gemma4v, clip_ctx*&, clip_image_f32 const&>(clip_ctx*&, clip_image_f32 const&)) in archive libmtmd_local.a
-  >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-  
-  ld.lld: error: undefined symbol: vtable for clip_graph_gemma4uv
-  >>> referenced by models.h:29 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:29)
-  >>>               clip.cpp.o:(std::__ndk1::__unique_if<clip_graph_gemma4uv>::__unique_single std::__ndk1::make_unique[abi:v170000]<clip_graph_gemma4uv, clip_ctx*&, clip_image_f32 const&>(clip_ctx*&, clip_image_f32 const&)) in archive libmtmd_local.a
-  >>> referenced by models.h:29 (/home/runner/work/123/123/app/src/main/cpp/llama.cpp/tools/mtmd/models/models.h:29)
-  >>>               clip.cpp.o:(std::__ndk1::__unique_if<clip_graph_gemma4uv>::__unique_single std::__ndk1::make_unique[abi:v170000]<clip_graph_gemma4uv, clip_ctx*&, clip_image_f32 const&>(clip_ctx*&, clip_image_f32 const&)) in archive libmtmd_local.a
-  >>> the vtable symbol may be undefined because the class is missing its key function (see https://lld.llvm.org/missingkeyfunction)
-  
-  ld.lld: error: too many errors emitted, stopping now (use --error-limit=0 to see all errors)
-  clang++: error: linker command failed with exit code 1 (use -v to see invocation)
-  ninja: build stopped: subcommand failed.
-  
-  C++ build system [build] failed while executing:
-      /usr/local/lib/android/sdk/cmake/3.22.1/bin/ninja \
-        -C \
-        /home/runner/work/123/123/app/.cxx/RelWithDebInfo/726p286l/arm64-v8a \
-        aiplayground
-    from /home/runner/work/123/123/app
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
-==============================================================================
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -463,5 +106,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 3m 11s
+BUILD FAILED in 2m 51s
 19 actionable tasks: 19 executed
