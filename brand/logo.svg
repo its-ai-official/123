@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Zynlo logo</title>
+  <desc>Broken-Z mark: geometric Z with a vermilion message dot in the diagonal gap.</desc>
+  <!-- Squircle -->
+  <rect x="32" y="32" width="448" height="448" rx="112" fill="#0B0B0C"/>
+  <!-- Z: top bar + upper diagonal (gap before centre) -->
+  <path d="M 356 172 H 156 L 233 237" fill="none" stroke="#F5F5F2" stroke-width="46" stroke-linejoin="miter" stroke-linecap="butt"/>
+  <!-- Z: lower diagonal + bottom bar -->
+  <path d="M 279 275 L 356 340 H 156" fill="none" stroke="#F5F5F2" stroke-width="46" stroke-linejoin="miter" stroke-linecap="butt"/>
+  <!-- Message dot in the gap -->
+  <circle cx="256" cy="256" r="19" fill="#FF4D24"/>
+</svg>
