@@ -5,8 +5,6 @@
 #include <atomic>
 #include <algorithm>
 #include "llama.h"
-#include "mtmd.h"
-#include "mtmd-helper.h"
 
 #define TAG "AIPlayground"
 static std::atomic<bool> g_init{false};
@@ -49,20 +47,14 @@ Java_com_aiplayground_LlamaEngine_nativeFree(JNIEnv *, jobject, jlong h) {
     if (h) llama_model_free((llama_model *) h);
 }
 
+// Vision not used in this build — stub returning 0
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_aiplayground_LlamaEngine_nativeLoadVision(JNIEnv *env, jobject, jlong model, jstring path) {
-    std::string p = jstr(env, path);
-    mtmd_context_params mp = mtmd_context_params_default();
-    mp.use_gpu = false;
-    mp.print_timings = false;
-    mp.n_threads = 4;
-    return (jlong) mtmd_init_from_file(p.c_str(), (const llama_model *) model, mp);
+Java_com_aiplayground_LlamaEngine_nativeLoadVision(JNIEnv *, jobject, jlong, jstring) {
+    return 0;
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_aiplayground_LlamaEngine_nativeFreeVision(JNIEnv *, jobject, jlong v) {
-    if (v) mtmd_free((mtmd_context *) v);
-}
+Java_com_aiplayground_LlamaEngine_nativeFreeVision(JNIEnv *, jobject, jlong) {}
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_aiplayground_LlamaEngine_nativeGenerate(JNIEnv *env, jobject, jlong handle,
@@ -70,7 +62,6 @@ Java_com_aiplayground_LlamaEngine_nativeGenerate(JNIEnv *env, jobject, jlong han
         jint nCtx, jint nThreads, jlong vision, jbyteArray rgb, jint iw, jint ih, jobject cb) {
     auto *model = (llama_model *) handle;
     const llama_vocab *vocab = llama_model_get_vocab(model);
-    const bool useImg = vision != 0 && rgb != nullptr;
     int n = env->GetArrayLength(roles);
     std::vector<std::string> rs(n), cs(n);
     std::vector<llama_chat_message> msgs(n);
@@ -80,8 +71,6 @@ Java_com_aiplayground_LlamaEngine_nativeGenerate(JNIEnv *env, jobject, jlong han
         rs[i] = jstr(env, r); cs[i] = jstr(env, c);
         env->DeleteLocalRef(r); env->DeleteLocalRef(c);
     }
-    if (useImg && n > 0) cs[n - 1] = std::string(mtmd_default_marker()) + "\n" + cs[n - 1];
-    for (int i = 0; i < n; i++) msgs[i] = {rs[i].c_str(), cs[i].c_str()};
 
     std::string prompt;
     const char *tmpl = llama_model_chat_template(model, nullptr);
@@ -95,23 +84,19 @@ Java_com_aiplayground_LlamaEngine_nativeGenerate(JNIEnv *env, jobject, jlong han
         if (len > 0) prompt.assign(buf.data(), len);
     }
     if (prompt.empty()) {  // fallback: ChatML
-        for (int i = 0; i < n; i++) prompt += "<|im_start|>" + rs[i] + "\n" + cs[i] + "<|im_end|>\n";
-        prompt += "<|im_start|>assistant\n";
+        for (int i = 0; i < n; i++) prompt += " system\n" + rs[i] + "\n" + cs[i] + "\n";
+        prompt += " assistant\n";
     }
 
     std::vector<llama_token> toks;
-    int nt = 0;
-    if (!useImg) {
-        nt = -llama_tokenize(vocab, prompt.c_str(), (int) prompt.size(), nullptr, 0, true, true);
-        if (nt <= 0) return env->NewStringUTF("ERR:tokenize");
-        if (nt + maxTokens > nCtx) return env->NewStringUTF("ERR:context");
-        toks.resize(nt);
-        llama_tokenize(vocab, prompt.c_str(), (int) prompt.size(), toks.data(), (int) toks.size(), true, true);
-    }
+    int nt = -llama_tokenize(vocab, prompt.c_str(), (int) prompt.size(), nullptr, 0, true, true);
+    if (nt <= 0) return env->NewStringUTF("ERR:tokenize");
+    if (nt + maxTokens > nCtx) return env->NewStringUTF("ERR:context");
+    toks.resize(nt);
+    llama_tokenize(vocab, prompt.c_str(), (int) prompt.size(), toks.data(), (int) toks.size(), true, true);
 
     llama_context_params cp = llama_context_default_params();
     cp.n_ctx = nCtx; cp.n_batch = 512; cp.n_threads = nThreads; cp.n_threads_batch = nThreads;
-    if (useImg) { cp.n_batch = 1024; cp.n_ubatch = 1024; }
     llama_context *ctx = llama_init_from_model(model, cp);
     if (!ctx) return env->NewStringUTF("ERR:ctx");
 
@@ -127,27 +112,12 @@ Java_com_aiplayground_LlamaEngine_nativeGenerate(JNIEnv *env, jobject, jlong han
 
     std::string err;
     llama_pos n_past = 0;
-    if (useImg) {
-        jbyte *data = env->GetByteArrayElements(rgb, nullptr);
-        mtmd_bitmap *bmp = mtmd_bitmap_init((uint32_t) iw, (uint32_t) ih, (const unsigned char *) data);
-        mtmd_input_chunks *chunks = mtmd_input_chunks_init();
-        mtmd_input_text it;
-        it.text = prompt.c_str(); it.add_special = true; it.parse_special = true;
-        const mtmd_bitmap *bmps[1] = {bmp};
-        if (mtmd_tokenize((mtmd_context *) vision, chunks, &it, bmps, 1) != 0) err = "ERR:image";
-        else if (mtmd_helper_eval_chunks((mtmd_context *) vision, ctx, chunks, 0, 0, 1024, true, &n_past) != 0)
-            err = "ERR:image-eval (context too small or out of memory)";
-        mtmd_input_chunks_free(chunks);
-        mtmd_bitmap_free(bmp);
-        env->ReleaseByteArrayElements(rgb, data, JNI_ABORT);
-    } else {
-        for (int i = 0; i < nt && err.empty(); i += 512) {
-            int c = std::min(512, nt - i);
-            llama_batch b = llama_batch_get_one(toks.data() + i, c);
-            if (llama_decode(ctx, b) != 0) err = "ERR:decode";
-        }
-        n_past = nt;
+    for (int i = 0; i < nt && err.empty(); i += 512) {
+        int c = std::min(512, nt - i);
+        llama_batch b = llama_batch_get_one(toks.data() + i, c);
+        if (llama_decode(ctx, b) != 0) err = "ERR:decode";
     }
+    n_past = nt;
 
     jclass cls = env->GetObjectClass(cb);
     jmethodID mid = env->GetMethodID(cls, "onToken", "(Ljava/lang/String;)Z");
