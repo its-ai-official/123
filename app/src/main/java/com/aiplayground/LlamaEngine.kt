@@ -20,6 +20,7 @@ class LlamaEngine(private val context: Context) {
     private var handle = 0L
     private var vision = 0L
     val hasVision get() = false
+    val modelLoaded get() = handle != 0L
     var lastError: String? = null
     var libLoaded = false
 

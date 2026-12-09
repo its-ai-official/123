@@ -1,8 +1,11 @@
 package com.aiplayground
 
 import android.app.Application
+import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
@@ -73,7 +76,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     }
 
     private fun toast(msg: String) {
-        ctx.mainLooper.post { Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show() }
+        Handler(Looper.getMainLooper()).post { Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show() }
     }
 
     fun setSystem(s: String) { systemPrompt = s; prefs.edit().putString("sys", s).apply() }
@@ -340,7 +343,7 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
                 toast("Native library not loaded. Offline chat unavailable.")
                 return
             }
-            if (engine.handle == 0L && loadedPath == null) {
+            if (!engine.modelLoaded && loadedPath == null) {
                 toast("No model loaded. Please download and select a model.")
                 return
             }
