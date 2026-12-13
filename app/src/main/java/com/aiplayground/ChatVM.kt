@@ -24,9 +24,8 @@ class ChatVM(app: Application) : AndroidViewModel(app) {
     val modelsDir = File(app.filesDir, "models").apply { mkdirs() }
     private val ctx: Context = app.applicationContext
 
-    var screen by mutableStateOf(Screen.CHAT)
+    var screen by mutableStateOf(Screen.PICK)
     var current by mutableStateOf<Sel?>(null)
-    var showModelSelector by mutableStateOf(false)
     val messages = mutableStateListOf<Msg>()
     var busy by mutableStateOf(false)
     var status by mutableStateOf("")
